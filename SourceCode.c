@@ -14,13 +14,8 @@
 #include <RtcDS1302.h>
 
 #include "DHT.h"
-// Adafruit Server Key
-#define IO_USERNAME  "tronghuynhhuyhung"
-#define IO_KEY       "aio_FjqQ87Ba7wUYvMcVgMoJ03ZmV7Jf"
-
-// WiFi SSID & Password
-#define WIFI_SSID "THINKPADACOME 7470"
-#define WIFI_PASSWORD "tronghuynh"
+// Wi-Fi and Adafruit IO credentials, see secrets.example.h
+#include "secrets.h"
 
 // PINS for Soil Humidity sensor
 #define ANALOG_SENSOR_VALUE_PIN  32
@@ -99,7 +94,7 @@ void Publishing_Temperature(float value) {
   char temp[4]; 
   itoa(value, temp, 10);
   char* message = temp;
-  Client.publish("tronghuynhhuyhung/feeds/Temperature", message, 4);
+  Client.publish(IO_USERNAME "/feeds/Temperature", message, 4);
   delay(2000);  
 }
 
@@ -111,7 +106,7 @@ void Publishing(int value) {
   char temp[4];
   itoa(value, temp, 10);
   char* message = temp;
-  Client.publish("tronghuynhhuyhung/feeds/SoilHumidity", message, 4);
+  Client.publish(IO_USERNAME "/feeds/SoilHumidity", message, 4);
   delay(2000);
 }
 
@@ -130,7 +125,7 @@ void Setup_Adafruit_Server() {
   Client.setServer("io.adafruit.com", 1883);
   Client.setCallback(CallBack);
   Client.connect("AutomaticWatering", IO_USERNAME, IO_KEY);
-  Client.subscribe("tronghuynhhuyhung/feeds/+");  
+  Client.subscribe(IO_USERNAME "/feeds/+");  
   Serial.println("Adafruit Server has been set up");
 }
 
@@ -140,7 +135,7 @@ void Adafruit_Server_reconnect()
   while(!Client.connected()) {
     if(Client.connect("AutomaticWatering", IO_USERNAME, IO_KEY)) {
       Serial.println("Connected (re)");
-      Client.subscribe("tronghuynhhuyhung/feeds/+");
+      Client.subscribe(IO_USERNAME "/feeds/+");
     }
     else {
       Serial.println("Waiting reconnected");
